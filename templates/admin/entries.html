@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('entries_title') }}</h1>
+</div>
+
+<div class="card reveal" style="margin-bottom:1.3rem">
+  <form method="get" class="form-row">
+    <div class="field">
+      <label>{{ t('worker') }}</label>
+      <select name="worker_id">
+        <option value="">{{ t('all_workers') }}</option>
+        {% for w in workers %}<option value="{{ w['id'] }}" {{ 'selected' if f['worker_id']==w['id']|string }}>{{ w['full_name'] }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>{{ t('branch') }}</label>
+      <select name="branch_id">
+        <option value="">{{ t('all_branches') }}</option>
+        {% for b in branches %}<option value="{{ b['id'] }}" {{ 'selected' if f['branch_id']==b['id']|string }}>{{ b['name'] }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>{{ t('shift') }}</label>
+      <select name="shift">
+        <option value="">{{ t('all_shifts') }}</option>
+        <option value="1" {{ 'selected' if f['shift']=='1' }}>{{ t('shift_1') }}</option>
+        <option value="2" {{ 'selected' if f['shift']=='2' }}>{{ t('shift_2') }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>{{ t('from_date') }}</label>
+      <input type="date" name="from" value="{{ f['from'] }}">
+    </div>
+    <div class="field">
+      <label>{{ t('to_date') }}</label>
+      <input type="date" name="to" value="{{ f['to'] }}">
+    </div>
+    <button class="btn btn-primary">{{ t('apply_filter') }}</button>
+  </form>
+</div>
+
+<div class="card reveal">
+  {% if entries %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{{ t('date') }}</th><th>{{ t('worker') }}</th><th>{{ t('branch') }}</th><th>{{ t('shift') }}</th><th class="num">{{ t('hours') }}</th><th class="num">{{ t('pay') }}</th><th>{{ t('entered_by') }}</th><th>{{ t('status') }}</th><th>{{ t('actions') }}</th></tr></thead>
+        <tbody>
+          {% for e in entries %}
+          <tr>
+            <td class="muted">{{ e['work_date'] }}</td>
+            <td><b>{{ e['worker_name'] }}</b></td>
+            <td class="muted">{{ e['branch_name'] }}</td>
+            <td><span class="badge shift{{ e['shift'] }}">{{ e['shift'] }}</span></td>
+            <td class="num">{{ '%.2f'|format(e['hours']) }}</td>
+            <td class="num money">{{ e['pay']|money }}</td>
+            <td class="muted">{{ e['by_name'] or '—' }}</td>
+            <td>{% if e['paid'] %}<span class="badge paid">{{ t('paid') }}</span>{% else %}<span class="badge owed">{{ t('owed') }}</span>{% endif %}</td>
+            <td class="btn-row">
+              <button class="btn btn-ghost btn-sm" onclick='openEdit({{ e["id"] }}, {{ e["work_date"]|tojson }}, {{ e["branch_id"] }}, {{ e["shift"] }}, {{ e["hours"] }})'>{{ t('edit') }}</button>
+              <form class="inline-form" method="post" action="{{ url_for('entry_delete', eid=e['id']) }}" onsubmit="return confirm('{{ t('confirm_delete') }}')">
+                <button class="btn btn-danger btn-sm">{{ t('delete') }}</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">{{ t('no_entries') }}</div>
+  {% endif %}
+</div>
+
+<dialog id="edit-dialog" style="background:var(--char-850);border:1px solid var(--edge);border-radius:14px;color:var(--cream);max-width:420px;width:90%">
+  <form method="post" id="edit-form" style="padding:1.4rem">
+    <h2 style="font-family:var(--display);margin-top:0">{{ t('edit') }}</h2>
+    <div class="field">
+      <label>{{ t('date') }}</label>
+      <input type="date" name="work_date" id="ed-date">
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>{{ t('branch') }}</label>
+        <select name="branch_id" id="ed-branch">
+          {% for b in branches %}<option value="{{ b['id'] }}">{{ b['name'] }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>{{ t('shift') }}</label>
+        <select name="shift" id="ed-shift">
+          <option value="1">{{ t('shift_1') }}</option>
+          <option value="2">{{ t('shift_2') }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>{{ t('hours') }}</label>
+      <input type="number" name="hours" id="ed-hours" step="0.25" min="0">
+    </div>
+    <div class="btn-row" style="margin-top:.8rem">
+      <button class="btn btn-primary">{{ t('update') }}</button>
+      <button type="button" class="btn btn-ghost" onclick="document.getElementById('edit-dialog').close()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+function openEdit(id, date, branchId, shift, hours) {
+  const form = document.getElementById('edit-form');
+  form.action = "/admin/entries/" + id + "/edit";
+  document.getElementById('ed-date').value = date;
+  document.getElementById('ed-branch').value = branchId;
+  document.getElementById('ed-shift').value = shift;
+  document.getElementById('ed-hours').value = hours;
+  document.getElementById('edit-dialog').showModal();
+}
+</script>
+{% endblock %}

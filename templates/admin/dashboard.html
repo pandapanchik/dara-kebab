@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('dashboard_title') }} <span class="ember">·</span> <span class="muted" style="font-size:.5em">{{ today }}</span></h1>
+</div>
+
+<div class="grid cols-3" style="margin-bottom:1.3rem">
+  <div class="stat reveal">
+    <div class="label">{{ t('workers_count') }}</div>
+    <div class="value">{{ workers_count }}</div>
+  </div>
+  <div class="stat reveal">
+    <div class="label">{{ t('branches_count') }}</div>
+    <div class="value">{{ branches_count }}</div>
+  </div>
+  <div class="stat hot reveal">
+    <div class="label">{{ t('outstanding_total') }}</div>
+    <div class="value">{{ outstanding|money }}</div>
+  </div>
+</div>
+
+<div class="grid cols-2">
+  <div class="card reveal">
+    <h2>{{ t('per_shift_summary') }} — {{ t('today') }}</h2>
+    {% if shift_summary %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{{ t('shift') }}</th><th class="num">{{ t('total_hours') }}</th><th class="num">{{ t('total_pay') }}</th></tr></thead>
+          <tbody>
+            {% for s in shift_summary %}
+            <tr>
+              <td><span class="badge shift{{ s['shift'] }}">{{ t('shift') }} {{ s['shift'] }}</span></td>
+              <td class="num">{{ '%.1f'|format(s['hours']) }}</td>
+              <td class="num money">{{ s['pay']|money }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">{{ t('no_data') }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card reveal">
+    <h2>{{ t('who_worked_today') }}</h2>
+    {% if today_rows %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{{ t('worker') }}</th><th>{{ t('branch') }}</th><th>{{ t('shift') }}</th><th class="num">{{ t('hours') }}</th><th class="num">{{ t('pay') }}</th></tr></thead>
+          <tbody>
+            {% for r in today_rows %}
+            <tr>
+              <td>{{ r['full_name'] }}</td>
+              <td class="muted">{{ r['branch'] }}</td>
+              <td><span class="badge shift{{ r['shift'] }}">{{ r['shift'] }}</span></td>
+              <td class="num">{{ '%.1f'|format(r['hours']) }}</td>
+              <td class="num money">{{ r['pay']|money }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">{{ t('no_data') }}</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

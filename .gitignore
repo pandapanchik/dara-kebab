@@ -1,0 +1,6 @@
+config.json
+dara.db
+__pycache__/
+*.pyc
+.venv/
+venv/

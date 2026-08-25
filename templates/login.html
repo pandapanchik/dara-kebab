@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-screen">
+  <form class="login-card" method="post">
+    <div class="brand"><span class="flame">🔥</span><span>{{ t('app_name') }}</span></div>
+    <p class="sub">{{ t('login_subtitle') }}</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}" style="margin-bottom:1rem">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="field">
+      <label for="username">{{ t('username') }}</label>
+      <input id="username" name="username" autocomplete="username" autofocus required>
+    </div>
+    <div class="field">
+      <label for="password">{{ t('password') }}</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ t('sign_in') }} →</button>
+
+    <div class="login-langs langs">
+      {% for code, name in languages.items() %}
+        <a href="{{ url_for('set_lang', code=code) }}" class="{{ 'active' if code == current_lang }}">{{ code }}</a>
+      {% endfor %}
+    </div>
+  </form>
+</div>
+{% endblock %}

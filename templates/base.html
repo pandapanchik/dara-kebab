@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ t('app_name') }} · {{ t('tagline') }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if account %}
+<header class="topbar">
+  <a href="{{ url_for('index') }}" class="brand">
+    <span class="flame">🔥</span>
+    <span>{{ t('app_name') }}<small>{{ t('tagline') }}</small></span>
+  </a>
+
+  <nav class="nav">
+    {% if account['role'] == 'big' %}
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">{{ t('nav_dashboard') }}</a>
+      <a href="{{ url_for('workers') }}" class="{{ 'active' if request.endpoint == 'workers' }}">{{ t('nav_workers') }}</a>
+      <a href="{{ url_for('branches') }}" class="{{ 'active' if request.endpoint == 'branches' }}">{{ t('nav_branches') }}</a>
+      <a href="{{ url_for('managers') }}" class="{{ 'active' if request.endpoint == 'managers' }}">{{ t('nav_managers') }}</a>
+      <a href="{{ url_for('entries') }}" class="{{ 'active' if request.endpoint == 'entries' }}">{{ t('nav_entries') }}</a>
+      <a href="{{ url_for('reports') }}" class="{{ 'active' if request.endpoint == 'reports' }}">{{ t('nav_reports') }}</a>
+      <a href="{{ url_for('payroll') }}" class="{{ 'active' if request.endpoint == 'payroll' }}">{{ t('nav_payroll') }}</a>
+    {% else %}
+      <a href="{{ url_for('shift') }}" class="{{ 'active' if request.endpoint == 'shift' }}">{{ t('nav_shift_entry') }}</a>
+    {% endif %}
+  </nav>
+
+  <div class="topbar-right">
+    <div class="langs">
+      {% for code, name in languages.items() %}
+        <a href="{{ url_for('set_lang', code=code) }}" class="{{ 'active' if code == current_lang }}" title="{{ name }}">{{ code }}</a>
+      {% endfor %}
+    </div>
+    <div class="whoami">
+      <b>{{ account['full_name'] or account['username'] }}</b><br>
+      {% if account['role'] == 'small' %}{{ t('shift') }} {{ account['shift'] }}{% else %}{{ t('role_worker') if false else 'Admin' }}{% endif %}
+    </div>
+    <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">{{ t('logout') }}</a>
+  </div>
+</header>
+{% endif %}
+
+<main class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+        {% for cat, msg in messages %}
+          <div class="flash {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

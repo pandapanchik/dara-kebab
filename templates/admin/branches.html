@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('branches_title') }}</h1>
+</div>
+
+<div class="grid cols-2">
+  <div class="card reveal" style="align-self:start">
+    <h2 id="form-title">{{ t('add_branch') }}</h2>
+    <form method="post" id="branch-form">
+      <input type="hidden" name="id" id="branch-id">
+      <div class="field">
+        <label>{{ t('branch_name') }}</label>
+        <input name="name" id="branch-name" required>
+      </div>
+      <div class="field">
+        <label>{{ t('address') }}</label>
+        <input name="address" id="branch-address">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary">{{ t('save') }}</button>
+        <button type="button" class="btn btn-ghost" onclick="resetBranchForm()">{{ t('cancel') }}</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card reveal">
+    <h2>{{ t('branches_title') }}</h2>
+    {% if branches %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{{ t('branch_name') }}</th><th>{{ t('address') }}</th><th>{{ t('status') }}</th><th>{{ t('actions') }}</th></tr></thead>
+          <tbody>
+            {% for b in branches %}
+            <tr>
+              <td><b>{{ b['name'] }}</b></td>
+              <td class="muted">{{ b['address'] or '—' }}</td>
+              <td>{% if b['active'] %}<span class="badge on">{{ t('active') }}</span>{% else %}<span class="badge off">{{ t('inactive') }}</span>{% endif %}</td>
+              <td class="btn-row">
+                <button class="btn btn-ghost btn-sm" onclick='editBranch({{ b['id'] }}, {{ b["name"]|tojson }}, {{ b["address"]|tojson }})'>{{ t('edit') }}</button>
+                <form class="inline-form" method="post" action="{{ url_for('toggle_branch', bid=b['id']) }}">
+                  <button class="btn btn-sm {{ 'btn-danger' if b['active'] else 'btn-brass' }}">{{ t('deactivate') if b['active'] else t('activate') }}</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">{{ t('no_branches') }}</div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function editBranch(id, name, address) {
+  document.getElementById('branch-id').value = id;
+  document.getElementById('branch-name').value = name;
+  document.getElementById('branch-address').value = address || '';
+  document.getElementById('form-title').textContent = "{{ t('edit_branch') }}";
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function resetBranchForm() {
+  document.getElementById('branch-form').reset();
+  document.getElementById('branch-id').value = '';
+  document.getElementById('form-title').textContent = "{{ t('add_branch') }}";
+}
+</script>
+{% endblock %}

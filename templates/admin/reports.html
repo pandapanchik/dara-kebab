@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('reports_title') }}</h1>
+</div>
+
+<div class="card reveal" style="margin-bottom:1.3rem">
+  <form method="get" class="form-row">
+    <input type="hidden" name="generate" value="1">
+    <div class="field">
+      <label>{{ t('worker') }}</label>
+      <select name="worker_id">
+        <option value="">{{ t('all_workers') }}</option>
+        {% for w in workers %}<option value="{{ w['id'] }}" {{ 'selected' if f['worker_id']==w['id']|string }}>{{ w['full_name'] }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>{{ t('branch') }}</label>
+      <select name="branch_id">
+        <option value="">{{ t('all_branches') }}</option>
+        {% for b in branches %}<option value="{{ b['id'] }}" {{ 'selected' if f['branch_id']==b['id']|string }}>{{ b['name'] }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>{{ t('shift') }}</label>
+      <select name="shift">
+        <option value="">{{ t('all_shifts') }}</option>
+        <option value="1" {{ 'selected' if f['shift']=='1' }}>{{ t('shift_1') }}</option>
+        <option value="2" {{ 'selected' if f['shift']=='2' }}>{{ t('shift_2') }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>{{ t('from_date') }}</label>
+      <input type="date" name="from" value="{{ f['from'] }}">
+    </div>
+    <div class="field">
+      <label>{{ t('to_date') }}</label>
+      <input type="date" name="to" value="{{ f['to'] }}">
+    </div>
+    <button class="btn btn-primary">{{ t('generate') }}</button>
+    <a class="btn btn-brass" href="{{ url_for('reports_export', **f) }}">{{ t('export_excel') }}</a>
+  </form>
+</div>
+
+<div class="card reveal">
+  <h2>{{ t('breakdown') }}</h2>
+  {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{{ t('worker') }}</th><th>{{ t('shift') }}</th><th class="num">{{ t('total_hours') }}</th><th class="num">{{ t('total_pay') }}</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td><b>{{ r['worker_name'] }}</b></td>
+            <td><span class="badge shift{{ r['shift'] }}">{{ t('shift') }} {{ r['shift'] }}</span></td>
+            <td class="num">{{ '%.2f'|format(r['hours']) }}</td>
+            <td class="num money">{{ r['pay']|money }}</td>
+          </tr>
+          {% endfor %}
+          <tr class="total-row">
+            <td>{{ t('grand_total') }}</td>
+            <td></td>
+            <td class="num">{{ '%.2f'|format(total_hours) }}</td>
+            <td class="num money">{{ total_pay|money }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">{{ t('no_data') }}</div>
+  {% endif %}
+</div>
+{% endblock %}

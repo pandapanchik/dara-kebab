@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('payroll_title') }}</h1>
+</div>
+
+<div class="stat hot reveal" style="margin-bottom:1.3rem;max-width:340px">
+  <div class="label">{{ t('outstanding_total') }}</div>
+  <div class="value">{{ total_owed|money }}</div>
+</div>
+
+<div class="card reveal">
+  <h2>{{ t('outstanding_balance') }}</h2>
+  {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{{ t('worker') }}</th><th class="num">{{ t('hours') }}</th><th class="num">{{ t('owed') }}</th><th class="num">{{ t('paid_total') }}</th><th>{{ t('actions') }}</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td><b>{{ r['full_name'] }}</b></td>
+            <td class="num">{{ '%.2f'|format(r['owed_hours']) }}</td>
+            <td class="num money" style="color:{{ 'var(--ember-bright)' if r['owed'] > 0 else 'var(--cream-faint)' }}">{{ r['owed']|money }}</td>
+            <td class="num muted">{{ r['paid_total']|money }}</td>
+            <td>
+              {% if r['owed'] > 0 %}
+              <form class="inline-form" method="post" onsubmit="return confirm('{{ t('mark_as_paid') }}: {{ r['full_name'] }} — {{ r['owed']|money }}?')">
+                <input type="hidden" name="worker_id" value="{{ r['id'] }}">
+                <button class="btn btn-brass btn-sm">✓ {{ t('mark_as_paid') }}</button>
+              </form>
+              {% else %}
+              <span class="badge paid">{{ t('paid') }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">{{ t('nothing_owed') }}</div>
+  {% endif %}
+</div>
+{% endblock %}

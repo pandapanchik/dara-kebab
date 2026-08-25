@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('shift_entry_title') }}
+    <span class="badge shift{{ account['shift'] }}" style="vertical-align:middle;font-size:.45em">{{ t('your_shift') }}: {{ account['shift'] }}</span>
+  </h1>
+  <p>{{ t('shift_entry_hint') }}</p>
+</div>
+
+<div class="card reveal">
+  <form method="post">
+    <div class="form-row" style="margin-bottom:1.2rem">
+      <div class="field">
+        <label>{{ t('date') }}</label>
+        <input type="date" name="work_date" value="{{ view_date }}">
+      </div>
+      <div class="field">
+        <label>{{ t('select_branch') }}</label>
+        <select name="branch_id" required>
+          <option value="">{{ t('choose_branch') }}</option>
+          {% for b in branches %}<option value="{{ b['id'] }}">{{ b['name'] }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div id="rows">
+      <div class="entry-row">
+        <div class="field">
+          <label>{{ t('worker') }}</label>
+          <select name="worker_id">
+            <option value="">{{ t('choose_worker') }}</option>
+            {% for w in workers %}<option value="{{ w['id'] }}">#{{ '%03d'|format(w['id']) }} · {{ w['full_name'] }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>{{ t('hours') }}</label>
+          <input type="number" name="hours" step="0.25" min="0" placeholder="0">
+        </div>
+        <button type="button" class="row-remove" onclick="removeRow(this)">×</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:.4rem">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="addRow()">+ {{ t('add_row') }}</button>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary">{{ t('submit_hours') }}</button>
+  </form>
+</div>
+
+<div class="card reveal">
+  <h2>{{ t('todays_entries') }} — {{ view_date }}</h2>
+  {% if entries %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{{ t('worker') }}</th><th>{{ t('branch') }}</th><th class="num">{{ t('hours') }}</th><th class="num">{{ t('pay') }}</th><th>{{ t('status') }}</th><th></th></tr></thead>
+        <tbody>
+          {% for e in entries %}
+          <tr>
+            <td><b>{{ e['worker_name'] }}</b></td>
+            <td class="muted">{{ e['branch_name'] }}</td>
+            <td class="num">{{ '%.2f'|format(e['hours']) }}</td>
+            <td class="num money">{{ e['pay']|money }}</td>
+            <td>{% if e['paid'] %}<span class="badge paid">{{ t('paid') }}</span>{% else %}<span class="badge owed">{{ t('owed') }}</span>{% endif %}</td>
+            <td>
+              {% if not e['paid'] %}
+              <form class="inline-form" method="post" action="{{ url_for('shift_delete', eid=e['id']) }}" onsubmit="return confirm('{{ t('confirm_delete') }}')">
+                <button class="btn btn-danger btn-sm">{{ t('remove') }}</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">{{ t('no_entries_today') }}</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='entry.js') }}"></script>
+{% endblock %}
